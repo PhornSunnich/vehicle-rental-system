@@ -1,0 +1,89 @@
+﻿@model VehicleRentalSystem.Models.Vehicle
+@{
+    ViewData["Title"] = "Add Vehicle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Add Vehicle</h3>
+        <span class="text-muted small">Add a new car or motorcycle to the fleet</span>
+    </div>
+    <a asp-action="Index" class="btn btn-soft">Back to List</a>
+</div>
+
+<div class="saas-card">
+    <form asp-action="Create" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+        <div class="col-md-4">
+            <label asp-for="VehicleType" class="form-label fw-semibold small"></label>
+            <select asp-for="VehicleType" asp-items="Html.GetEnumSelectList<VehicleType>()" class="form-select">
+                <option value="">Select Type</option>
+            </select>
+            <span asp-validation-for="VehicleType" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="PlateNumber" class="form-label fw-semibold small"></label>
+            <input asp-for="PlateNumber" class="form-control" placeholder="e.g. 2AB-1234" />
+            <span asp-validation-for="PlateNumber" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label fw-semibold small"></label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<VehicleStatus>()" class="form-select"></select>
+            <span asp-validation-for="Status" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Brand" class="form-label fw-semibold small"></label>
+            <input asp-for="Brand" class="form-control" placeholder="e.g. Toyota or Honda" />
+            <span asp-validation-for="Brand" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Model" class="form-label fw-semibold small"></label>
+            <input asp-for="Model" class="form-control" placeholder="e.g. Camry or PCX" />
+            <span asp-validation-for="Model" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="Year" class="form-label fw-semibold small"></label>
+            <input asp-for="Year" type="number" class="form-control" />
+            <span asp-validation-for="Year" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="DailyRate" class="form-label fw-semibold small"></label>
+            <input asp-for="DailyRate" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="DailyRate" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="HourlyRate" class="form-label fw-semibold small"></label>
+            <input asp-for="HourlyRate" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="HourlyRate" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-2">
+            <label asp-for="SeatCount" class="form-label fw-semibold small"></label>
+            <input asp-for="SeatCount" type="number" class="form-control" />
+            <span asp-validation-for="SeatCount" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-2">
+            <label asp-for="EngineCc" class="form-label fw-semibold small"></label>
+            <input asp-for="EngineCc" type="number" class="form-control" />
+            <span asp-validation-for="EngineCc" class="text-danger small"></span>
+        </div>
+
+        <div class="col-12 mt-3 pt-3 border-top d-flex gap-2">
+            <button type="submit" class="btn btn-indigo">Save Vehicle</button>
+            <a asp-action="Index" class="btn btn-soft">Back to List</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

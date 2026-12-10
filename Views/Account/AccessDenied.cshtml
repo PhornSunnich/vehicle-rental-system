@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="saas-card border-danger">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="kpi-icon bg-danger"><i class="bi bi-shield-lock-fill"></i></span>
+                <div>
+                    <h4 class="fw-bold mb-0 text-danger">Access Denied</h4>
+                    <span class="text-muted small">Insufficient role permissions</span>
+                </div>
+            </div>
+            <p class="text-muted mb-3">You do not have permission to access this resource.</p>
+            <a asp-controller="Bookings" asp-action="Index" class="btn btn-soft">
+                <i class="bi bi-arrow-left me-1"></i> Back to Bookings
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,105 @@
+﻿@using VehicleRentalSystem.Models
+@model IEnumerable<Booking>
+@{
+    ViewData["Title"] = "Bookings";
+    var selectedStatus = ViewBag.SelectedStatus as BookingStatus?;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Rental Bookings</h3>
+        <span class="text-muted small">Track active rentals, pickups, returns, and totals</span>
+    </div>
+    <a asp-action="Create" class="btn btn-indigo">+ New Booking</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success rounded-3">@msg</div>
+}
+@if (TempData["ErrorMessage"] is string err)
+{
+    <div class="alert alert-danger rounded-3">@err</div>
+}
+
+<div class="saas-card mb-3">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-3">
+            <select name="statusFilter" class="form-select">
+                <option value="">All Statuses</option>
+                @foreach (var s in Enum.GetValues<BookingStatus>())
+                {
+                    <option value="@s" selected="@(selectedStatus == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-soft">Filter</button>
+            <a asp-action="Index" class="btn btn-link text-decoration-none">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="saas-table-wrap">
+    <table class="table saas-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Pickup</th>
+                <th>Expected Return</th>
+                <th>Base</th>
+                <th>Extra / Disc.</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var statusBadge = item.Status switch
+                {
+                    BookingStatus.Completed => "status-completed",
+                    BookingStatus.Active or BookingStatus.Confirmed => "status-confirmed",
+                    BookingStatus.Cancelled => "status-cancelled",
+                    _ => "status-pending"
+                };
+                var payBadge = item.PaymentStatus == PaymentStatus.Paid ? "status-paid" : "status-unpaid";
+
+                <tr>
+                    <td class="fw-bold">@item.BookingCode</td>
+                    <td>
+                        <div class="fw-semibold">@item.Customer.FullName</div>
+                        <div class="text-muted small">@item.Customer.Phone</div>
+                    </td>
+                    <td>@item.Vehicle.VehicleType - @item.Vehicle.PlateNumber</td>
+                    <td>@item.PickupAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@item.ExpectedReturnAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>$@item.BaseAmount.ToString("N2")</td>
+                    <td class="small">+$@item.ExtraFees.ToString("N2") / -$@item.DiscountAmount.ToString("N2")</td>
+                    <td class="fw-bold">$@item.TotalAmount.ToString("N2")</td>
+                    <td><span class="status-pill @statusBadge">@item.Status</span></td>
+                    <td><span class="status-pill @payBadge">@item.PaymentStatus</span></td>
+                    <td class="text-end">
+                        <div class="table-actions">
+                            @if (item.Status == BookingStatus.Confirmed || item.Status == BookingStatus.Pending)
+                            {
+                                <form asp-action="Pickup" asp-route-id="@item.Id" method="post" class="d-inline m-0">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Pickup</button>
+                                </form>
+                            }
+                            @if (item.Status == BookingStatus.Confirmed || item.Status == BookingStatus.Active)
+                            {
+                                <a asp-action="Return" asp-route-id="@item.Id" class="btn btn-sm btn-indigo">Return</a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

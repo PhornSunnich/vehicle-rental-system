@@ -1,0 +1,92 @@
+﻿@model VehicleRentalSystem.Models.BookingCreateViewModel
+@{
+    ViewData["Title"] = "Create Rental Booking";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Create Rental Booking</h3>
+        <span class="text-muted small">Calculate rental cost and confirm a new reservation</span>
+    </div>
+    <a asp-action="Index" class="btn btn-soft">Back to Bookings</a>
+</div>
+
+<div class="saas-card">
+    <form asp-action="Create" method="post" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+        <div class="col-md-6">
+            <label asp-for="CustomerId" class="form-label fw-semibold small"></label>
+            <select asp-for="CustomerId" asp-items="Model.Customers" class="form-select">
+                <option value="">Select Customer</option>
+            </select>
+            <span asp-validation-for="CustomerId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="VehicleId" class="form-label fw-semibold small"></label>
+            <select asp-for="VehicleId" asp-items="Model.Vehicles" class="form-select">
+                <option value="">Select Vehicle</option>
+            </select>
+            <span asp-validation-for="VehicleId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="PickupAt" class="form-label fw-semibold small"></label>
+            <input asp-for="PickupAt" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" />
+            <span asp-validation-for="PickupAt" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ExpectedReturnAt" class="form-label fw-semibold small"></label>
+            <input asp-for="ExpectedReturnAt" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" />
+            <span asp-validation-for="ExpectedReturnAt" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ExtraFees" class="form-label fw-semibold small"></label>
+            <input asp-for="ExtraFees" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="ExtraFees" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="DiscountAmount" class="form-label fw-semibold small"></label>
+            <input asp-for="DiscountAmount" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="DiscountAmount" class="text-danger small"></span>
+        </div>
+
+        @if (Model.PreviewTotal.HasValue)
+        {
+            <div class="col-12">
+                <div class="stat-mini-box d-flex flex-wrap gap-4 align-items-center" style="background:#eef2ff; border-color:#c7d2fe;">
+                    <div>
+                        <span class="text-muted small d-block">Billing Days</span>
+                        <strong class="fs-6">@Model.PreviewBillingDays day(s)</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted small d-block">Base Amount</span>
+                        <strong class="fs-6">$@((Model.PreviewBaseAmount ?? 0m).ToString("N2"))</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted small d-block">Estimated Total</span>
+                        <strong class="fs-5 text-primary">$@Model.PreviewTotal.Value.ToString("N2")</strong>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-12 mt-3 pt-3 border-top d-flex flex-wrap gap-2">
+            <button type="submit" name="submitAction" value="calculate" class="btn btn-soft">
+                <i class="bi bi-calculator me-1"></i> Calculate Cost
+            </button>
+            <button type="submit" name="submitAction" value="save" class="btn btn-indigo">
+                <i class="bi bi-check2-circle me-1"></i> Confirm Booking
+            </button>
+            <a asp-action="Index" class="btn btn-light">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

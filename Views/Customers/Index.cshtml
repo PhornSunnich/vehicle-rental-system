@@ -1,0 +1,67 @@
+﻿@model IEnumerable<VehicleRentalSystem.Models.Customer>
+@{
+    ViewData["Title"] = "Customers";
+    var search = ViewData["Search"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Customers</h3>
+        <span class="text-muted small">Registered renters and driver license records</span>
+    </div>
+    <a asp-action="Create" class="btn btn-indigo">+ Add Customer</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string msg)
+{
+    <div class="alert alert-success rounded-3">@msg</div>
+}
+
+<div class="saas-card mb-3">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Search by name, phone, license, or ID..." />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-soft">Search</button>
+            <a asp-action="Index" class="btn btn-link text-decoration-none">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="saas-table-wrap">
+    <table class="table saas-table">
+        <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>Driver License No.</th>
+                <th>National ID No.</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Bookings</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td class="fw-bold">@c.FullName</td>
+                    <td>@c.Phone</td>
+                    <td><span class="badge bg-light text-dark border">@c.DriverLicenseNo</span></td>
+                    <td>@(string.IsNullOrWhiteSpace(c.NationalIdNo) ? "-" : c.NationalIdNo)</td>
+                    <td>@(string.IsNullOrWhiteSpace(c.Email) ? "-" : c.Email)</td>
+                    <td>@(string.IsNullOrWhiteSpace(c.Address) ? "-" : c.Address)</td>
+                    <td><span class="status-pill status-confirmed">@c.Bookings.Count</span></td>
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-2">
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-soft text-nowrap">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger text-nowrap">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

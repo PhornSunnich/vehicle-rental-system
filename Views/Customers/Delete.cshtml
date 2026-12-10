@@ -1,0 +1,35 @@
+﻿@model VehicleRentalSystem.Models.Customer
+@{
+    ViewData["Title"] = "Delete Customer";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Delete Customer</h3>
+        <span class="text-muted small">Remove customer record from system</span>
+    </div>
+    <a asp-action="Index" class="btn btn-soft">Back to List</a>
+</div>
+
+<div class="saas-card">
+    <div class="alert alert-warning rounded-3">
+        Are you sure you want to delete <strong>@Model.FullName</strong> (@Model.DriverLicenseNo)?
+    </div>
+
+    @if (Model.Bookings.Any())
+    {
+        <div class="alert alert-danger rounded-3">
+            This customer has <strong>@Model.Bookings.Count</strong> booking(s) and cannot be deleted while booking records exist.
+        </div>
+    }
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2 pt-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        @if (!Model.Bookings.Any())
+        {
+            <button type="submit" class="btn btn-danger rounded-3">Confirm Delete</button>
+        }
+        <a asp-action="Index" class="btn btn-soft">Back to List</a>
+    </form>
+</div>

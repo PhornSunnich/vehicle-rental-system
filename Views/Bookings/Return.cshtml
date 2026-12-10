@@ -1,0 +1,182 @@
+﻿@model VehicleRentalSystem.Models.Booking
+@{
+    ViewData["Title"] = "Process Vehicle Return";
+    var defaultReturnTime = Model.ActualReturnAt
+        ?? (DateTime.Now > Model.PickupAt ? DateTime.Now : Model.PickupAt.AddHours(1));
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Process Vehicle Return</h3>
+        <p class="text-muted small mb-0">Confirm return timestamp, extra/late charges, and settle payment for <strong>@Model.BookingCode</strong>.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-soft">Back to Bookings</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="saas-card h-100">
+            <h5 class="fw-bold mb-3">Booking Summary</h5>
+
+            <dl class="row mb-0 small">
+                <dt class="col-5 text-muted">Booking Code</dt>
+                <dd class="col-7 fw-semibold">@Model.BookingCode</dd>
+
+                <dt class="col-5 text-muted">Customer</dt>
+                <dd class="col-7 fw-semibold">@Model.Customer?.FullName</dd>
+
+                <dt class="col-5 text-muted">Phone</dt>
+                <dd class="col-7">@Model.Customer?.Phone</dd>
+
+                <dt class="col-5 text-muted">Vehicle</dt>
+                <dd class="col-7 fw-semibold">@Model.Vehicle?.Brand @Model.Vehicle?.Model (@Model.Vehicle?.PlateNumber)</dd>
+
+                <dt class="col-5 text-muted">Pickup At</dt>
+                <dd class="col-7">@Model.PickupAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                <dt class="col-5 text-muted">Expected Return</dt>
+                <dd class="col-7">@Model.ExpectedReturnAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                <dt class="col-5 text-muted">Base Amount</dt>
+                <dd class="col-7" id="baseAmountDisplay" data-base="@Model.BaseAmount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">
+                    $@Model.BaseAmount.ToString("N2")
+                </dd>
+
+                <dt class="col-5 text-muted">Estimated Total</dt>
+                <dd class="col-7 fw-bold text-primary" id="estimatedTotalDisplay">
+                    $@Model.TotalAmount.ToString("N2")
+                </dd>
+
+                <dt class="col-5 text-muted">Booking Status</dt>
+                <dd class="col-7"><span class="badge bg-light text-dark border">@Model.Status</span></dd>
+
+                <dt class="col-5 text-muted">Payment Status</dt>
+                <dd class="col-7"><span class="badge bg-light text-dark border">@Model.PaymentStatus</span></dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="saas-card h-100">
+            <h5 class="fw-bold mb-3">Complete Return</h5>
+
+            <form asp-action="Return" asp-route-id="@Model.Id" method="post" class="row g-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                <div class="col-md-6">
+                    <label asp-for="ActualReturnAt" class="form-label fw-semibold small">Actual Return Date &amp; Time</label>
+                    <input asp-for="ActualReturnAt"
+                           type="datetime-local"
+                           class="form-control"
+                           value="@defaultReturnTime.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="ActualReturnAt" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="PaymentStatus" class="form-label fw-semibold small">Payment Status</label>
+                    <select asp-for="PaymentStatus"
+                            id="paymentStatusSelect"
+                            asp-items="Html.GetEnumSelectList<PaymentStatus>()"
+                            class="form-select"></select>
+                    <span asp-validation-for="PaymentStatus" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ExtraFees" class="form-label fw-semibold small">Additional / Late Fees ($)</label>
+                    <input asp-for="ExtraFees" id="extraFeesInput" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="ExtraFees" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DiscountAmount" class="form-label fw-semibold small">Discount Amount ($)</label>
+                    <input asp-for="DiscountAmount" id="discountInput" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="DiscountAmount" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 mt-3 pt-3 border-top d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-indigo">Confirm Return &amp; Complete</button>
+                    <button type="button" class="btn btn-soft" data-bs-toggle="modal" data-bs-target="#qrPaymentModal">
+                        <i class="bi bi-qr-code me-1"></i> Show QR Payment
+                    </button>
+                    <a asp-action="Index" class="btn btn-soft">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Simple QR Payment Modal (No API) -->
+<div class="modal fade" id="qrPaymentModal" tabindex="-1" aria-labelledby="qrPaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="qrPaymentModalLabel">Scan QR to Pay — @Model.BookingCode</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <p class="text-muted small mb-2">Customer: <strong>@Model.Customer?.FullName</strong></p>
+                <h4 class="fw-bold text-primary mb-3" id="modalTotalAmount">$@Model.TotalAmount.ToString("N2")</h4>
+
+                <img src="~/images/khqr.jpg"
+                     alt="Payment QR Code"
+                     class="img-fluid rounded-3 border p-2 mb-3"
+                     style="max-width: 240px;" />
+
+                <p class="text-muted small mb-0">
+                    After verifying payment in your banking app, mark status as <strong>Paid</strong> and confirm return.
+                </p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-indigo" id="markAsPaidBtn" data-bs-dismiss="modal">
+                    Mark as Paid
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const baseEl = document.getElementById("baseAmountDisplay");
+            const totalEl = document.getElementById("estimatedTotalDisplay");
+            const modalTotalEl = document.getElementById("modalTotalAmount");
+            const extraInput = document.getElementById("extraFeesInput");
+            const discountInput = document.getElementById("discountInput");
+            const paymentSelect = document.getElementById("paymentStatusSelect");
+            const markPaidBtn = document.getElementById("markAsPaidBtn");
+
+            const baseAmount = parseFloat(baseEl?.dataset.base || "0") || 0;
+
+            function updateTotalPreview() {
+                const extra = Math.max(0, parseFloat(extraInput?.value || "0") || 0);
+                const discount = Math.max(0, parseFloat(discountInput?.value || "0") || 0);
+                const total = Math.max(0, baseAmount + extra - discount);
+                const formatted = "$" + total.toFixed(2);
+
+                if (totalEl) totalEl.textContent = formatted;
+                if (modalTotalEl) modalTotalEl.textContent = formatted;
+            }
+
+            extraInput?.addEventListener("input", updateTotalPreview);
+            discountInput?.addEventListener("input", updateTotalPreview);
+
+            markPaidBtn?.addEventListener("click", function () {
+                if (!paymentSelect) return;
+                for (const opt of paymentSelect.options) {
+                    if (opt.text.toLowerCase() === "paid" || opt.value.toLowerCase() === "paid") {
+                        paymentSelect.value = opt.value;
+                        paymentSelect.dispatchEvent(new Event("change"));
+                        break;
+                    }
+                }
+            });
+
+            updateTotalPreview();
+        })();
+    </script>
+}
